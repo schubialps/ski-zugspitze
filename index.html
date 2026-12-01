@@ -7,7 +7,7 @@
 <title>Zugspitze &amp; Garmisch-Classic – Pistenkarte</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -67,7 +67,7 @@ window.addEventListener('error', function (e) {
   window.showAppError('Fehler: ' + (e.message || 'unbekannt') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
 });
 </script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="data/ski-data.js"></script>
 <script src="app.js"></script>
 </body>
