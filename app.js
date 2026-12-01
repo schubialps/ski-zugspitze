@@ -66,15 +66,23 @@
   var liftList = lf.map(function (f) { return f.properties; }).sort(function (a, b) { return b.rise - a.rise; });
 
   // ---------- Karte ----------
-  var map = new maplibregl.Map({
-    container: 'map',
-    style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: [11.02, 47.44], zoom: 11.6, pitch: 35, bearing: -15, maxPitch: 70,
-    attributionControl: { compact: true }
-  });
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-  var geolocate = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 14 } });
-  map.addControl(geolocate, 'top-right');
+  var map, geolocate = null;
+  try {
+    map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [11.02, 47.44], zoom: 11.6, pitch: 35, bearing: -15, maxPitch: 70,
+      attributionControl: { compact: true }
+    });
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    geolocate = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 14 } });
+    map.addControl(geolocate, 'top-right');
+  } catch (err) {
+    // Karte nicht moeglich (z. B. WebGL aus, Bibliothek nicht geladen): Liste und Wetter sollen trotzdem laufen
+    if (window.showAppError) window.showAppError('Karte konnte nicht gestartet werden (WebGL nicht verfügbar?). Pisten und Wetter stehen in der Liste. ' + String(err && err.message ? err.message : err).slice(0, 80));
+    var stub = new Proxy({}, { get: function (t, k) { return k === 'getLayer' ? function () { return null; } : function () { return stub; }; } });
+    map = stub;
+  }
 
   // Umschalter Karte/Satellit (Satellit: Esri World Imagery)
   var satOn = true;
@@ -151,7 +159,7 @@
         map.fitBounds(areaBounds, { padding: { top: 40, bottom: 40, left: window.innerWidth > 720 ? 430 : 30, right: 60 }, maxZoom: 13, duration: 600 });
       }
     });
-    setTimeout(function () { geolocate.trigger(); }, 800);
+    setTimeout(function () { try { geolocate.trigger(); } catch (e) {} }, 800);
 
     map.on('click', 'pistes', function (e) { var p = e.features[0].properties; var g = findGroup(p.name, p.difficulty, p.area); if (g) selectPiste(g, false); });
     map.on('click', 'lifts', function (e) { var p = e.features[0].properties; var l = liftList.filter(function (x) { return x.id == p.id; })[0]; if (l) selectLift(l, false); });

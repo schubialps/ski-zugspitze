@@ -52,6 +52,21 @@
   </div>
 </aside>
 
+<script>
+/* Sichtbare Fehlermeldung (hilft bei Problemen auf dem Handy) */
+window.showAppError = function (msg) {
+  var d = document.getElementById('app-error');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'app-error';
+    d.style.cssText = 'position:fixed;z-index:99;top:8px;left:8px;right:8px;padding:10px 12px;border-radius:12px;background:#7a1c1c;color:#fff;font:13px/1.4 sans-serif';
+    document.body.appendChild(d);
+  }
+  d.textContent = msg;
+};
+window.addEventListener('error', function (e) {
+  window.showAppError('Fehler: ' + (e.message || 'unbekannt') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
+});
+</script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="data/ski-data.js"></script>
 <script src="app.js"></script>
